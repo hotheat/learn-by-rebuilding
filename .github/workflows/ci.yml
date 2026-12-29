@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  i18n:
+    name: Verify i18n and bilingual docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/verify-i18n.mjs
+
+  labs:
+    name: Typecheck and smoke-run labs
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lab:
+          - path: deepseek-harness/cordis-basics
+            pm: npm
+          - path: pi-roam/pi-durable
+            pm: pnpm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        if: matrix.lab.pm == 'pnpm'
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies (npm)
+        if: matrix.lab.pm == 'npm'
+        working-directory: ${{ matrix.lab.path }}
+        run: npm ci
+      - name: Install dependencies (pnpm)
+        if: matrix.lab.pm == 'pnpm'
+        working-directory: ${{ matrix.lab.path }}
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        working-directory: ${{ matrix.lab.path }}
+        run: ${{ matrix.lab.pm }} run typecheck
+      - name: Smoke-run lab scripts
+        working-directory: ${{ matrix.lab.path }}
+        run: |
+          for f in [0-9]*.ts; do
+            echo "=== Running $f ==="
+            node --import tsx "$f"
+          done

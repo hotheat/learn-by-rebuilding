@@ -1,0 +1,30 @@
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Dependencies & Build
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Runtime artifacts & media
+*.log
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.jsonl
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.aiff
+*.zip

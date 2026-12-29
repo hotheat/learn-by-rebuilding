@@ -1,0 +1,21 @@
+{
+  "name": "pi-durable-rebuild",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Learn @earendil-works/pi-durable, then rebuild a minimal durable agent runtime on node:sqlite from scratch",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@earendil-works/chord": "1.12.0",
+    "@earendil-works/pi-ai": "1.12.0",
+    "@earendil-works/pi-durable": "1.12.0",
+    "@earendil-works/pi-schema": "1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
+  }
+}

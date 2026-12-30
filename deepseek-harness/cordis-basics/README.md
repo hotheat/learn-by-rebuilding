@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-> Runnable companion labs for the "Learn Cordis" video series (5 main episodes + 1 TypeScript bonus episode).
+> Runnable companion labs for Ep 1–5 of the 10-episode "Learn by Rebuilding: DeepSeek Harness" video series (Cordis fundamentals).
 
 Goal: through 5 minimal TypeScript labs, master the four core mechanisms of [Cordis](https://github.com/cordiverse/cordis)—**plugin tree & Fiber, event dispatch (`emit` / `parallel` / `waterfall`), services & dependency injection (`Service` + `inject`), and effects & automatic cleanup (`effect` + `dispose`)**.
 
@@ -29,9 +29,9 @@ node --import tsx 04-effect-dispose.ts  # Ep 5: effect and dispose
 
 | Episode | Core Question | Lab File | YouTube |
 | --- | --- | --- | --- |
-| **Ep 1** | What actually happens when you install a plugin? (Plugin tree, Context, Fiber) | [01-plugin-tree.ts](./01-plugin-tree.ts) | TBD |
-| **Ep 2** | Why did nobody receive the event, or why did later listeners skip? (`emit` vs `parallel`) | [02-1-emit-parallel.ts](./02-1-emit-parallel.ts) | TBD |
+| **Ep 1** | What actually happens when you install a plugin? (Plugin tree, Context, Fiber) | [01-plugin-tree.ts](./01-plugin-tree.ts) | [Watch on YouTube](https://youtu.be/FCfiI62qBeA) |
+| **Ep 2** | Why did nobody receive the event, or why did later listeners skip? (`emit` vs `parallel`) | [02-1-emit-parallel.ts](./02-1-emit-parallel.ts) | [Watch on YouTube](https://youtu.be/92Doipvs_gM) |
 | **Ep 3** | How can middleware transform or veto a call mid-flight? (`waterfall` onion model) | [02-2-waterfall.ts](./02-2-waterfall.ts) | TBD |
 | **Ep 4** | Why does a plugin wait until its required service loads? (`Service` + `inject`) | [03-service-inject.ts](./03-service-inject.ts) | TBD |
 | **Ep 5** | Why did reinstalling a service revive only one tool? (`effect` + `dispose`) | [04-effect-dispose.ts](./04-effect-dispose.ts) | TBD |
-| **Bonus** | Reading "unusual" TS syntax and runtime errors (module augmentation, string method names, `node` vs `tsx`) | `02-1` / `02-2` / `03` | TBD |
+| **TS Notes** | Reading "unusual" TS syntax and runtime errors (module augmentation, string method names, `node` vs `tsx`) | `02-1` / `02-2` / `03` | [Written Guide](./GUIDE.md#ts-syntax-notes) |

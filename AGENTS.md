@@ -5,6 +5,7 @@
 ## Repository layout
 
 - Each lab directory (e.g., `deepseek-harness/cordis-basics/`, `pi-roam/pi-durable/`) manages its own dependencies independently (`package.json`, lockfile, `tsconfig.json`). Do not add a root `package.json` or shared `node_modules`.
+- Local video rendering workspaces and rendered `.mp4` outputs (e.g., `/canvas-explainer-video` bilingual builds) live under `<lab>/videos/` (gitignored and skipped by `scripts/verify-i18n.mjs`); publish only the final YouTube / Bilibili URLs in each lab's `README.md` / `README.zh.md`.
 - `scripts/verify-i18n.mjs` is a zero-dependency Node ESM script that enforces bilingual doc pairing and code internationalization.
 - `CLAUDE.md` symlinks `AGENTS.md`; edit `AGENTS.md` directly. Agent instruction files stay English-only and are excluded from bilingual pairing.
 

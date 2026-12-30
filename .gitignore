@@ -16,6 +16,7 @@ build/
 !.env.example
 
 # Runtime artifacts & media
+videos/
 *.log
 *.sqlite
 *.sqlite-*
@@ -26,5 +27,6 @@ build/
 *.mov
 *.wav
 *.mp3
+*.m4a
 *.aiff
 *.zip

@@ -18,7 +18,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const SKIP_DIRS = new Set(['.git', '.github', 'node_modules'])
+const SKIP_DIRS = new Set(['.git', '.github', 'node_modules', 'videos'])
 const EXCLUDED_MD_BASENAMES = new Set(['AGENTS.md', 'CLAUDE.md', 'LICENSE.md'])
 const HAN_RE = /\p{Script=Han}/u
 

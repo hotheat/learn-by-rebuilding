@@ -31,7 +31,7 @@ node --import tsx 04-effect-dispose.ts  # Ep 5: effect and dispose
 | --- | --- | --- | --- |
 | **P1** | 装一个插件，到底发生了什么？（插件树、Context 与 Fiber） | [01-plugin-tree.ts](./01-plugin-tree.ts) | [B 站观看（P1）](https://www.bilibili.com/video/BV1xg2yzTEhY?p=1) |
 | **P2** | 为什么发出去的事件没人收到 / 后面的没跑？（`emit` vs `parallel`） | [02-1-emit-parallel.ts](./02-1-emit-parallel.ts) | [B 站观看（P2）](https://www.bilibili.com/video/BV1xg2yzTEhY?p=2) |
-| **P3** | 谁能中途改掉或拦住一次调用？（`waterfall` 洋葱模型） | [02-2-waterfall.ts](./02-2-waterfall.ts) | 待补充 |
-| **P4** | 为什么服务没来，插件就不启动？（`Service` + `inject`） | [03-service-inject.ts](./03-service-inject.ts) | 待补充 |
+| **P3** | 谁能中途改掉或拦住一次调用？（`waterfall` 洋葱模型） | [02-2-waterfall.ts](./02-2-waterfall.ts) | [B 站观看（P3）](https://www.bilibili.com/video/BV1xg2yzTEhY?p=3) |
+| **P4** | 为什么服务没来，插件就不启动？（`Service` + `inject`） | [03-service-inject.ts](./03-service-inject.ts) | [B 站观看（P4）](https://www.bilibili.com/video/BV1xg2yzTEhY?p=4) |
 | **P5** | 为什么重装服务，只恢复了一个工具？（`effect` + `dispose`） | [04-effect-dispose.ts](./04-effect-dispose.ts) | 待补充 |
 | **TS 附录** | 读懂源码里「怪怪的」TS 写法与运行报错（声明合并、字符串方法名、`node` vs `tsx`） | `02-1` / `02-2` / `03` | [文字讲义](./GUIDE.zh.md#ts-syntax-notes) |

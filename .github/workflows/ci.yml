@@ -25,6 +25,8 @@ jobs:
         lab:
           - path: deepseek-harness/cordis-basics
             pm: npm
+          - path: deepseek-harness/mini-agent
+            pm: npm
           - path: pi-roam/pi-durable
             pm: pnpm
     steps:

@@ -33,5 +33,5 @@ node --import tsx 04-effect-dispose.ts  # Ep 5: effect and dispose
 | **Ep 2** | Why did nobody receive the event, or why did later listeners skip? (`emit` vs `parallel`) | [02-1-emit-parallel.ts](./02-1-emit-parallel.ts) | [Watch on YouTube](https://youtu.be/92Doipvs_gM) |
 | **Ep 3** | How can middleware transform or veto a call mid-flight? (`waterfall` onion model) | [02-2-waterfall.ts](./02-2-waterfall.ts) | [Watch on YouTube](https://youtu.be/c190GI3CW4A) |
 | **Ep 4** | Why does a plugin wait until its required service loads? (`Service` + `inject`) | [03-service-inject.ts](./03-service-inject.ts) | [Watch on YouTube](https://youtu.be/W6xFwbiTlm4) |
-| **Ep 5** | Why did reinstalling a service revive only one tool? (`effect` + `dispose`) | [04-effect-dispose.ts](./04-effect-dispose.ts) | TBD |
+| **Ep 5** | Why did reinstalling a service revive only one tool? (`effect` + `dispose`) | [04-effect-dispose.ts](./04-effect-dispose.ts) | [Watch on YouTube](https://youtu.be/cqyjtIGWl58) |
 | **TS Notes** | Reading "unusual" TS syntax and runtime errors (module augmentation, string method names, `node` vs `tsx`) | `02-1` / `02-2` / `03` | [Written Guide](./GUIDE.md#ts-syntax-notes) |

@@ -48,6 +48,12 @@ Code identifiers (`Fiber`, `Service`, `Context`, `Entry`, `Document`, `AgentDoc`
 | side effect | 副作用 | |
 | walkthrough / guide | 讲义 / 讲解 | |
 
+## Git and pull request workflow
+
+- **Never commit to or push directly to `main`.** `main` is protected by a GitHub branch ruleset that blocks direct pushes, force pushes, and deletions, and requires passing CI checks before merge.
+- For every change, branch from an up-to-date `origin/main` using a descriptive branch name (e.g. `docs/<topic>`, `feat/<topic>`, `fix/<topic>`), push the branch, and open a pull request into `main`.
+- Merge only after all required GitHub Actions checks pass (`Verify i18n and bilingual docs` and lab typecheck/smoke runs). Merged head branches are deleted automatically.
+
 ## Verification
 
 Before committing:

@@ -14,10 +14,14 @@
 
 ```bash
 npm install
-npm run typecheck                  # Verify module augmentation and discriminated unions
+npm run typecheck                   # Verify module augmentation and discriminated unions
 
-node --import tsx 01-llm-stream.ts # Ep 6 (Part A): LlmService, lazy stream, waterfall wrapper
-node --import tsx 02-assembler.ts  # Ep 6 (Part B): BlockAssembler (interleaved chunks -> Message)
+node --import tsx 01-llm-stream.ts    # Ep 6 (Part A): LlmService, lazy stream, waterfall wrapper
+node --import tsx 02-assembler.ts     # Ep 6 (Part B): BlockAssembler (interleaved chunks -> Message)
+node --import tsx 03-session.ts       # Ep 7 (Part A): Event-sourced Session & deriveMessages()
+node --import tsx 04-session-jsonl.ts # Ep 7 (Part B): Write-behind JSONL persistence & session/flush
+node --import tsx 05-system-prompt.ts # Ep 8 (Part A): Ordered, lazy SystemPrompt assembly
+node --import tsx 06-tools.ts         # Ep 8 (Part B): ToolRegistry, isError data, tools/execute veto
 ```
 
 > 每个实验文件都兼具双重用途：直接运行（`if (import.meta.main)`）会执行独立演示；被后续实验 `import` 时，则会作为可复用的 Cordis 插件与类型模块被引入。
@@ -27,7 +31,7 @@ node --import tsx 02-assembler.ts  # Ep 6 (Part B): BlockAssembler (interleaved 
 | 分 P | 主题与核心问题 | 对应实验文件 | B 站视频 |
 | --- | --- | --- | --- |
 | **P6** | Agent 如何流式拉取 LLM 响应，并把交错到达的工具调用拼回完整消息？（`LlmService` + `BlockAssembler`） | [01-llm-stream.ts](./01-llm-stream.ts)、[02-assembler.ts](./02-assembler.ts) | [B 站观看（P6）](https://www.bilibili.com/video/BV1xg2yzTEhY?p=6) |
-| **P7** | 后续更新：事件溯源 Session 与只追加 JSONL 持久化 | 计划中 | 计划中 |
-| **P8** | 后续更新：动态 System Prompt 组装与 ToolRegistry 权限闸门 | 计划中 | 计划中 |
+| **P7** | 为什么只追加事件日志才是 Agent 会话的唯一真相？（`Session` + `sessionJsonl`） | [03-session.ts](./03-session.ts)、[04-session-jsonl.ts](./04-session-jsonl.ts) | [B 站观看（P7）](https://www.bilibili.com/video/BV1xg2yzTEhY?p=7) |
+| **P8** | 插件如何动态组装 System Prompt，并在工具执行前加一道权限闸门？（`SystemPrompt` + `ToolRegistry`） | [05-system-prompt.ts](./05-system-prompt.ts)、[06-tools.ts](./06-tools.ts) | [B 站观看（P8）](https://www.bilibili.com/video/BV1xg2yzTEhY?p=8) |
 | **P9** | 后续更新：多步 Agent Loop 与消息收件箱编排 | 计划中 | 计划中 |
 | **P10** | 后续更新：终端聊天 UI 与声明式 `cordis.yml` 装配 | 计划中 | 计划中 |

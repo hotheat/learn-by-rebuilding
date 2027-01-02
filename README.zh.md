@@ -11,7 +11,7 @@
 | 主题目录 | 子项目 | 配套视频 / 状态 | 一句话简介 |
 | --- | --- | --- | --- |
 | `deepseek-harness/` | [cordis-basics](./deepseek-harness/cordis-basics/README.zh.md) | P1–P5 已发布（10 P 系列，P1–P5 为 Cordis 基础） | 从零掌握 Cordis 插件树、Fiber、`emit`/`parallel`/`waterfall`、`Service`/`inject` 与 `effect`/`dispose` |
-| `deepseek-harness/` | [mini-agent](./deepseek-harness/mini-agent/README.zh.md) | P6–P8 已发布（10 P 系列，P6–P10 为最小 Agent 内核） | 基于 Cordis 复刻 DeepSeek Harness 最小 AI Agent：LLM 流与分块组装、Session、Prompt/工具闸门、Agent Loop 与 `cordis.yml` |
+| `deepseek-harness/` | [mini-agent](./deepseek-harness/mini-agent/README.zh.md) | P6–P10 已完结（10 P 系列全集上线） | 基于 Cordis 复刻 DeepSeek Harness 最小 AI Agent：LLM 流与分块组装、Session、Prompt/工具闸门、Agent Loop 与 `cordis.yml` |
 | `pi-roam/` | [pi-durable](./pi-roam/pi-durable/README.zh.md) | 阶段一 5 个实验已交付 | 拆解 `@earendil-works/pi-durable` 持久化执行模型并用 `node:sqlite` 复刻最小 durable Agent 运行时 |
 
 ## 使用方式

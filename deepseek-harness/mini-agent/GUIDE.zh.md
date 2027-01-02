@@ -136,3 +136,89 @@
 
 3. **权限闸门只是 `'tools/execute'` 上的一个 waterfall 监听者。**
    - `guard` 插件（`:129-135`）发现参数包含敏感词 `password` 时直接返回 `denied by guard` 而不调用 `next()`，实现零侵入短路拦截。
+
+---
+
+## 07 单步执行（`runStep`） · `07-loop-one-step.ts`
+
+**这一步看到什么**：输入 `"hello"` 时，单步记录 65 个 chunk、`assistant/message` 与 `usage`，返回 `{"hadToolCalls":false}`；输入 `"echo hi"` 时，单步记录 32 个 chunk 及 `tool/call`、`tool/result`，返回 `{"hadToolCalls":true}`——此时最后一条推导消息是 `user [tool-result]`，模型尚未看到它。
+
+**新增了什么**：`Agent` / `AgentOptions`（`07-loop-one-step.ts:21-31`）与 `runStep()`（`:42-87`）。
+
+**核心知识点**
+
+1. **每一步都从实时服务现场拼装 LLM 请求。**
+   - `runStep()` 读取 `ctx.systemPrompt.assemble()` 与 `session.deriveMessages()`，并经过 `'agent/request'` waterfall（`:56`），让中间件插件按需审计或改写发往模型的请求。
+
+2. **一次流式拉取同时喂给三个下游。**
+   - 在 `for await (const chunk of ctx.llm.stream(request))`（`:60-64`）里，每个分片同时写入只追加会话日志、广播 `'agent/stream-chunk'` 驱动实时界面，并送入 `BlockAssembler` 组装完整消息。
+
+3. **坏 JSON 工具参数不会炸毁主循环。**
+   - `JSON.parse(call.arguments)` 失败时（`:75-81`），`runStep()` 把原始字符串照样交给 `ctx.tools.execute()`，由工具层返回可恢复的 `isError` 结果供模型下一步自愈。
+
+---
+
+## 08 多步轮次循环（`runTurn`） · `08-loop-tool-calls.ts`
+
+**这一步看到什么**：`"hello"` 只跑 1 步结束；`"echo hi"` 自动跑 2 步——第 `2.2` 步收到的 5 条推导消息末尾正好包含 `assistant[text,tool-call]` 与 `user[tool-result]`，两轮结束后均触发 `[parallel] session/flush main-session`，日志共 146 条事件（含 126 条 chunk）。
+
+**新增了什么**：`TurnEndReason`、`QueuedMessage`（`08-loop-tool-calls.ts:19-25`）与 `runTurn()`（`:34-62`）。
+
+**核心知识点**
+
+1. **一个 turn 用 `while` 循环反复执行 `runStep()`，直到模型不再调工具。**
+   - `while (true)`（`:47-55`）逐次递增 `step`，广播 `'agent/step-start'` / `'agent/step-end'`，一旦 `hadToolCalls` 为 `false` 立即跳出（`:54`）。
+
+2. **每轮结束只过一次持久化检查点。**
+   - 写入 `'turn/end'` 后，`runTurn()` 调用 `await ctx.parallel('session/flush', session)`（`:61`），确保所有持久化插件（如 `sessionJsonl`）落盘完毕再结束本轮。
+
+---
+
+## 09 消息收件箱 `Inbox` 与常驻循环 `runLoop` · `09-inbox.ts`
+
+**这一步看到什么**：同步连发两条 `send()` 自动合并进同一个 turn（`trigger=["hello","echo hi"]`）；第 2 轮运行 10 ms 后到达的消息在收件箱排队并直接无缝接续第 3 轮，中途不切回 `idle`；卸载 `AgentLoop` 后状态变为 `disposed`、`agent.done` 结束、注册表清空。
+
+**新增了什么**：`Inbox`（`09-inbox.ts:35-60`）、`LoopAgent`（`:64-99`）、`runLoop()`（`:101-118`）、`AgentRegistry`（`:122-144`）与 `AgentLoop`（`:152-171`）。
+
+**核心知识点**
+
+1. **`Inbox` 用 FIFO 队列加 `Promise.withResolvers()` 实现零轮询唤醒。**
+   - 队列为空时，`waitForQueued(cancel)`（`:53-59`）让异步循环挂起休眠；无论是 `enqueue()`（`:45`）还是卸载触发的 `disposed` Promise 都能瞬间唤醒它。
+
+2. **消息合并与背靠背连续 turn 自然涌现。**
+   - 同一微任务内连续入队的消息会在 `drainQueued()` 时一并取出合成单轮；执行期间到达的新消息留待下一轮消费，因此 `runLoop()` 跳过 `setStatus('idle')` 直接开启下一轮。
+
+3. **生成器 `effect` 按 LIFO 倒序完成优雅退场。**
+   - 在 `AgentLoop.create()`（`:165-168`）中先 `yield ctx.agents.register(agent)` 再 `yield agent.start()`，卸载时就会先停循环（resolve `disposed` 唤醒并退出 `runLoop`），再从 `AgentRegistry` 移除登记。
+
+---
+
+## 10 终端聊天 UI 插件（`stdioChat`） · `10-stdio-chat.ts`
+
+**这一步看到什么**：往标准输入喂入 `hello` 与 `echo hi`，终端流式打印两轮回复（`[main turn 1]`、`[main turn 2]`）与 `[tool call]` / `[tool result]` 详情，并在 `stdin` 关闭后干净退出。
+
+**新增了什么**：`stdioChat`（`10-stdio-chat.ts:22-59`）与 `installEchoAgent()`（`:64-75`）。
+
+**核心知识点**
+
+1. **界面层也只是一个普通插件，与循环内核零耦合。**
+   - `stdioChat` 只声明 `inject: ['agents']`（`:24`），监听 `'agent/stream-chunk'` 逐字输出、监听 `'session/event'` 打印工具轨迹，并通过 `ctx.agents.get('main').send(...)` 投递用户输入。
+
+2. **交互式 I/O 同样纳入 `ctx.effect()` 管理。**
+   - 在 `ctx.effect()` 中创建 `readline.createInterface()`（`:45-57`），卸载 UI 插件时自动关闭 `stdin` 监听，避免句柄泄漏。
+
+---
+
+## 11 声明式装配（`cordis.yml`） · `11-cordis-yml/`
+
+**这一步看到什么**：运行 `bash 11-cordis-yml/run.sh`，`start.ts` 在零业务 `import` 的前提下通过 `cordis.yml` 完整拉起全部 10 个插件，复现两轮终端对话并校验落盘的 146 行 `main-session.jsonl`。
+
+**新增了什么**：`11-cordis-yml/start.ts`（`:16-28`）、`11-cordis-yml/cordis.yml` 与 3 个一行重导出入口（`agents.ts`、`mock-llm.ts`、`echo-tool.ts`）。
+
+**核心知识点**
+
+1. **`start.ts` 不含任何业务逻辑。**
+   - 设置 `ctx.baseUrl`（`start.ts:20`）、挂载 `@cordisjs/plugin-loader`（`:22`）并用 `@cordisjs/plugin-include` 指向 `./cordis.yml`（`:23-28`），整棵 Agent 插件树完全由声明式配置文件驱动。
+
+2. **加载器按「一个模块一个默认导出插件」装配。**
+   - 因为 `@cordisjs/plugin-loader` 默认读取模块的 `default` 导出，同文件里的次级插件只需 1 行重导出垫片（`agents.ts`、`mock-llm.ts`、`echo-tool.ts`），`cordis.yml` 里的 `config` 会自动注入 `AgentLoop` 构造函数。

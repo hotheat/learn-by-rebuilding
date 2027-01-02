@@ -24,7 +24,7 @@ export const sessionJsonl = {
   inject: ['sessions'],
   apply(ctx: Context, config: SessionJsonlConfig = {}) {
     const buffers = new Map<Session, SessionEvent[]>()
-    const baseDir = config.dir ?? import.meta.dirname
+    const baseDir = config.dir ?? process.env.SESSION_LOG_DIR ?? import.meta.dirname
     const filePath = (session: Session) => join(baseDir, `${session.id}.jsonl`)
 
     // Hot path: push to memory buffer only — zero disk I/O per token.

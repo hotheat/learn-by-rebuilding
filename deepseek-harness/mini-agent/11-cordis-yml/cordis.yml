@@ -1,0 +1,37 @@
+# Declarative plugin tree for echo-agent: mirrors DeepSeek Harness's cordis.yml.
+# Each entry pairs a plugin module (resolved relative to this directory) with optional config.
+
+- id: llm
+  name: '../01-llm-stream.ts'
+
+- id: sessions
+  name: '../03-session.ts'
+
+- id: system-prompt
+  name: '../05-system-prompt.ts'
+
+- id: tools
+  name: '../06-tools.ts'
+
+- id: agents
+  name: './agents.ts'
+
+- id: agent-loop
+  name: '../09-inbox.ts'
+  config:
+    agents:
+      - id: main
+        model: mock-echo
+        systemPrompt: 'You are echo-agent, a demo agent.'
+
+- id: mock-llm
+  name: './mock-llm.ts'
+
+- id: echo-tool
+  name: './echo-tool.ts'
+
+- id: session-jsonl
+  name: '../04-session-jsonl.ts'
+
+- id: stdio-chat
+  name: '../10-stdio-chat.ts'

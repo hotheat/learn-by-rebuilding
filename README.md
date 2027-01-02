@@ -11,7 +11,7 @@ Each topic directory contains self-contained, runnable lab series paired with wa
 | Topic | Lab | Videos / Status | One-Line Summary |
 | --- | --- | --- | --- |
 | `deepseek-harness/` | [cordis-basics](./deepseek-harness/cordis-basics/README.md) | Ep 1–5 published (10-episode series, Ep 1–5 Cordis basics) | Master Cordis plugin trees, Fibers, `emit`/`parallel`/`waterfall`, `Service`/`inject`, and `effect`/`dispose` from scratch |
-| `deepseek-harness/` | [mini-agent](./deepseek-harness/mini-agent/README.md) | Ep 6–8 published (10-episode series, Ep 6–10 minimal agent runtime) | Rebuild DeepSeek Harness's minimal AI agent on Cordis: streaming LLM & chunk assembly, sessions, prompts/tools, loop, and `cordis.yml` |
+| `deepseek-harness/` | [mini-agent](./deepseek-harness/mini-agent/README.md) | Ep 6–10 published (10-episode series complete) | Rebuild DeepSeek Harness's minimal AI agent on Cordis: streaming LLM & chunk assembly, sessions, prompts/tools, loop, and `cordis.yml` |
 | `pi-roam/` | [pi-durable](./pi-roam/pi-durable/README.md) | Phase 1: 5 labs delivered | Dissect `@earendil-works/pi-durable`'s durable execution model and rebuild a minimal durable agent runtime on `node:sqlite` |
 
 ## Usage

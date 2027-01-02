@@ -136,3 +136,89 @@ Step-by-step labs that rebuild DeepSeek Harness's minimal AI agent runtime on to
 
 3. **Permission guardrails are just `'tools/execute'` waterfall listeners.**
    - The `guard` plugin (`:129-135`) inspects `exec.arguments` and returns `denied by guard` without calling `next()`, short-circuiting execution cleanly.
+
+---
+
+## 07 Single-Step Execution (`runStep`) · `07-loop-one-step.ts`
+
+**What you see**: For `"hello"`, one step logs 65 chunks, `assistant/message`, and `usage`, returning `{"hadToolCalls":false}`; for `"echo hi"`, one step logs 32 chunks plus `tool/call` and `tool/result`, returning `{"hadToolCalls":true}`—leaving `user [tool-result]` as the last derived message waiting for a follow-up step.
+
+**What is new**: `Agent` / `AgentOptions` (`07-loop-one-step.ts:21-31`) and `runStep()` (`:42-87`).
+
+**Key takeaways**
+
+1. **Every step assembles a fresh LLM request from live services.**
+   - `runStep()` reads `ctx.systemPrompt.assemble()` and `session.deriveMessages()`, then passes the payload through the `'agent/request'` waterfall (`:56`) so middleware plugins can inspect or rewrite outgoing requests.
+
+2. **Streaming chunks fan out to three consumers in one loop.**
+   - Inside `for await (const chunk of ctx.llm.stream(request))` (`:60-64`), each chunk enters the append-only session log, broadcasts on `'agent/stream-chunk'` for live UI rendering, and feeds `BlockAssembler`.
+
+3. **Malformed tool arguments become recoverable tool errors.**
+   - When `JSON.parse(call.arguments)` fails (`:75-81`), `runStep()` forwards the raw string to `ctx.tools.execute()` instead of crashing, letting the tool return an `isError` result the model can fix on the next step.
+
+---
+
+## 08 Multi-Step Turn Loop (`runTurn`) · `08-loop-tool-calls.ts`
+
+**What you see**: `"hello"` finishes in 1 step; `"echo hi"` runs 2 steps—step `2.2` receives 5 derived messages ending in `assistant[text,tool-call]` and `user[tool-result]`, and both turns end with `[parallel] session/flush main-session` totaling 146 logged events (126 chunks).
+
+**What is new**: `TurnEndReason`, `QueuedMessage` (`08-loop-tool-calls.ts:19-25`), and `runTurn()` (`:34-62`).
+
+**Key takeaways**
+
+1. **A turn loops `runStep()` until the model stops requesting tools.**
+   - `while (true)` (`:47-55`) increments `step`, emits `'agent/step-start'` / `'agent/step-end'`, and breaks as soon as `hadToolCalls` is `false` (`:54`).
+
+2. **Each turn ends at a single durability barrier.**
+   - After appending `'turn/end'`, `runTurn()` calls `await ctx.parallel('session/flush', session)` (`:61`), waiting until every persistence plugin (such as `sessionJsonl`) has flushed to disk.
+
+---
+
+## 09 Message `Inbox` and Resident `runLoop` · `09-inbox.ts`
+
+**What you see**: Two synchronous `send()` calls coalesce into 1 turn (`trigger=["hello","echo hi"]`); a message arriving 10 ms into Turn 2 waits in the inbox and starts Turn 3 directly without returning to `idle`; disposing `AgentLoop` flips status to `disposed`, resolves `agent.done`, and clears `AgentRegistry`.
+
+**What is new**: `Inbox` (`09-inbox.ts:35-60`), `LoopAgent` (`:64-99`), `runLoop()` (`:101-118`), `AgentRegistry` (`:122-144`), and `AgentLoop` (`:152-171`).
+
+**Key takeaways**
+
+1. **`Inbox` combines a FIFO queue with a `Promise.withResolvers()` wakeup.**
+   - When the queue is empty, `waitForQueued(cancel)` (`:53-59`) parks the async loop with zero polling; either `enqueue()` (`:45`) or the `disposed` cancel promise wakes it immediately.
+
+2. **Coalescing and back-to-back turns fall out naturally.**
+   - Synchronous bursts queue up before `drainQueued()` runs, so they merge into one turn; messages arriving mid-turn stay queued so `runLoop()` skips `setStatus('idle')` and starts the next turn immediately.
+
+3. **Generator `effect` unwinds registration and loop teardown in LIFO order.**
+   - Inside `AgentLoop.create()` (`:165-168`), yielding `ctx.agents.register(agent)` before `agent.start()` guarantees that disposing `AgentLoop` stops the loop first (`agent.start()` disposer resolves `disposed`) and unregisters the agent second.
+
+---
+
+## 10 Terminal Chat UI Plugin (`stdioChat`) · `10-stdio-chat.ts`
+
+**What you see**: Piping `hello` and `echo hi` prints streamed assistant replies (`[main turn 1]`, `[main turn 2]`), inline `[tool call]` / `[tool result]` lines, and exits cleanly when `stdin` closes.
+
+**What is new**: `stdioChat` (`10-stdio-chat.ts:22-59`) and `installEchoAgent()` (`:64-75`).
+
+**Key takeaways**
+
+1. **The UI is just another plugin—zero coupling to loop internals.**
+   - `stdioChat` declares `inject: ['agents']` (`:24`), renders streaming tokens from `'agent/stream-chunk'`, prints tool invocations from `'session/event'`, and sends user lines via `ctx.agents.get('main').send(...)`.
+
+2. **Interactive I/O belongs inside `ctx.effect()`.**
+   - Opening `readline.createInterface()` inside `ctx.effect()` (`:45-57`) ensures unloading the UI plugin closes `stdin` cleanly without leaking listeners.
+
+---
+
+## 11 Declarative Startup (`cordis.yml`) · `11-cordis-yml/`
+
+**What you see**: Running `bash 11-cordis-yml/run.sh` boots all 10 plugins from `cordis.yml` with zero business imports in `start.ts`, reproduces the exact two-turn terminal dialogue, and verifies all 146 events flushed to `main-session.jsonl`.
+
+**What is new**: `11-cordis-yml/start.ts` (`:16-28`), `11-cordis-yml/cordis.yml`, and 1-line loader shims (`agents.ts`, `mock-llm.ts`, `echo-tool.ts`).
+
+**Key takeaways**
+
+1. **`start.ts` contains zero application logic.**
+   - Setting `ctx.baseUrl` (`start.ts:20`), installing `@cordisjs/plugin-loader` (`:22`), and mounting `@cordisjs/plugin-include` on `./cordis.yml` (`:23-28`) turns the entire agent topology into declarative configuration.
+
+2. **One module = one default-exported plugin for the loader.**
+   - Because `@cordisjs/plugin-loader` loads each module's default export, secondary plugins exported from multi-export lab files use 1-line re-export shims (`agents.ts`, `mock-llm.ts`, `echo-tool.ts`) while `cordis.yml` passes `config` directly into `AgentLoop`'s constructor.
